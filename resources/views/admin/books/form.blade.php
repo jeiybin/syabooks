@@ -85,10 +85,6 @@
                         <h1>{{ $isEditing ? 'Edit buku' : 'Tambah buku baru' }}</h1>
                         <p>Lengkapi detail buku sesuai informasi pada katalog.</p>
                     </div>
-                    <a class="catalog-back-link" href="{{ route('admin.books.index') }}">
-                        <i data-lucide="arrow-left" aria-hidden="true"></i>
-                        Kembali ke katalog
-                    </a>
                 </section>
 
                 @if ($categories->isEmpty())
@@ -159,7 +155,7 @@
                                 <input name="cover_image" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
                                 <small>JPG, PNG, atau WEBP; maksimal 2 MB.</small>
                                 @if ($book->cover_image)
-                                    <img class="catalog-form-cover" src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($book->cover_image) }}" alt="Sampul {{ $book->title }}">
+                                    <img class="catalog-form-cover" src="{{ route('books.cover', $book, false) }}" alt="Sampul {{ $book->title }}">
                                 @endif
                                 @error('cover_image') <small class="catalog-field-error">{{ $message }}</small> @enderror
                             </label>

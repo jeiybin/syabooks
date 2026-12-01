@@ -26,7 +26,7 @@ trait CreatesCatalogSchema
             $table->decimal('price', 12, 2);
             $table->integer('stock')->nullable()->default(0);
             $table->text('description')->nullable();
-            $table->string('cover_image', 255)->nullable();
+            $table->binary('cover_image')->nullable();
             $table->timestamp('created_at')->nullable()->useCurrent();
             $table->foreign('id_categories')
                 ->references('id_categories')

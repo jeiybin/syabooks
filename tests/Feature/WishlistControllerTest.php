@@ -12,8 +12,8 @@ use Tests\TestCase;
 
 class WishlistControllerTest extends TestCase
 {
-    use RefreshDatabase;
     use CreatesCatalogSchema;
+    use RefreshDatabase;
 
     protected function setUp(): void
     {
@@ -105,6 +105,22 @@ class WishlistControllerTest extends TestCase
             ->assertRedirect(route('login'));
 
         $this->assertDatabaseCount('wishlists', 0);
+    }
+
+    public function test_guest_is_redirected_to_login_from_the_wishlist_page(): void
+    {
+        $this->get(route('wishlist.index'))
+            ->assertRedirect(route('login'));
+    }
+
+    public function test_admin_cannot_view_the_customer_wishlist_page(): void
+    {
+        $admin = User::factory()->create();
+        $admin->forceFill(['role' => 'admin'])->save();
+
+        $this->actingAs($admin)
+            ->get(route('wishlist.index'))
+            ->assertForbidden();
     }
 
     private function createBook(): Book

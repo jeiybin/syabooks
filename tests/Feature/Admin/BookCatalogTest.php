@@ -8,14 +8,13 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Tests\Feature\Concerns\CreatesCatalogSchema;
 use Tests\TestCase;
 
 class BookCatalogTest extends TestCase
 {
-    use RefreshDatabase;
     use CreatesCatalogSchema;
+    use RefreshDatabase;
 
     protected function setUp(): void
     {
@@ -61,6 +60,7 @@ class BookCatalogTest extends TestCase
         ]));
 
         $response->assertOk()
+            ->assertViewIs('admin.books.katalog')
             ->assertSee($matchingBook->title)
             ->assertDontSee('Sejarah Indonesia');
     }
@@ -123,14 +123,14 @@ class BookCatalogTest extends TestCase
         $this->assertModelExists(Book::query()->where('isbn', '9786024246945')->firstOrFail());
     }
 
-    public function test_admin_can_upload_a_book_cover_to_public_storage(): void
+    public function test_admin_can_save_a_book_cover_as_binary_data_and_serve_it(): void
     {
-        Storage::fake('public');
         $admin = $this->createAdmin();
         $category = $this->createCategory();
+        $coverContents = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADUlEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC');
         $cover = UploadedFile::fake()->createWithContent(
             'cover.png',
-            base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADUlEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC'),
+            $coverContents,
         );
 
         $response = $this->actingAs($admin)->post(route('admin.books.store'), [
@@ -143,8 +143,22 @@ class BookCatalogTest extends TestCase
 
         $response->assertRedirect(route('admin.books.index'));
         $book = Book::query()->where('title', 'Buku Dengan Sampul')->firstOrFail();
-        $this->assertStringStartsWith('book-covers/', $book->cover_image);
-        Storage::disk('public')->assertExists($book->cover_image);
+        $this->assertSame($coverContents, $book->cover_image);
+
+        $this->get(route('books.cover', $book))
+            ->assertOk()
+            ->assertHeader('content-type', 'image/png')
+            ->assertContent($coverContents);
+    }
+
+    public function test_cover_endpoint_returns_not_found_when_database_content_is_not_an_image(): void
+    {
+        $book = $this->createBook($this->createCategory(), [
+            'cover_image' => 'not an image',
+        ]);
+
+        $this->get(route('books.cover', $book))
+            ->assertNotFound();
     }
 
     public function test_admin_cannot_create_a_book_with_an_unknown_category(): void

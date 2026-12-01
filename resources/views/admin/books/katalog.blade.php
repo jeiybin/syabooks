@@ -33,11 +33,6 @@
                     Pesanan
                     <span class="admin-nav-soon">Nanti</span>
                 </span>
-                <span class="admin-nav-disabled" aria-disabled="true">
-                    <i data-lucide="users" aria-hidden="true"></i>
-                    Pengguna
-                    <span class="admin-nav-soon">Nanti</span>
-                </span>
             </nav>
 
             <div class="admin-sidebar-bottom">
@@ -65,7 +60,7 @@
         <div class="admin-main">
             <header class="admin-topbar">
                 <div class="admin-breadcrumb">
-                    <a href="{{ route('admin.dashboard') }}">Syabooks</a>
+                    <a>Syabooks</a>
                     <i data-lucide="arrow-right" aria-hidden="true"></i>
                     <strong>Katalog buku</strong>
                 </div>
@@ -164,10 +159,10 @@
                             <tbody>
                                 @forelse ($books as $book)
                                     <tr>
-                                        <td class="catalog-id">#{{ $book->id_books }}</td>
+                                        <td class="catalog-id">{{ $book->id_books }}</td>
                                         <td>
                                             @if ($book->cover_image)
-                                                <img class="catalog-cover" src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($book->cover_image) }}" alt="Sampul {{ $book->title }}">
+                                                <img class="catalog-cover" src="{{ route('books.cover', $book, false) }}" alt="Sampul {{ $book->title }}">
                                             @else
                                                 <span class="catalog-cover-placeholder" aria-label="Sampul belum tersedia"><i data-lucide="book-open" aria-hidden="true"></i></span>
                                             @endif
@@ -175,7 +170,6 @@
                                         <td class="catalog-book-title">{{ $book->title }}</td>
                                         <td>
                                             <span class="catalog-category-name">{{ $book->category?->category_name ?? 'Kategori tidak tersedia' }}</span>
-                                            <small class="catalog-muted">ID {{ $book->id_categories }}</small>
                                         </td>
                                         <td>{{ $book->author }}</td>
                                         <td>{{ $book->publisher ?: '—' }}</td>
@@ -221,7 +215,6 @@
 
                 <footer class="admin-footer">
                     <span>Syabooks Admin</span>
-                    <a href="{{ route('admin.dashboard') }}">Kembali ke dashboard <i data-lucide="arrow-right" aria-hidden="true"></i></a>
                 </footer>
             </main>
         </div>

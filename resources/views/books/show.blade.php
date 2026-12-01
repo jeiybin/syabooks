@@ -14,7 +14,7 @@
 <body>
     <header class="book-detail-header">
         <div class="book-detail-header-inner">
-            <a class="book-detail-brand" href="{{ route('home') }}">syabooks.</a>
+            <a class="book-detail-brand" href="{{ route('home') }}">syabooks</a>
             <a class="book-detail-back-link" href="{{ route('home') }}#koleksi">
                 <i data-lucide="arrow-left" aria-hidden="true"></i>
                 Kembali ke katalog
@@ -53,7 +53,7 @@
                 @if ($book->cover_image)
                     <img
                         class="book-detail-cover"
-                        src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($book->cover_image) }}"
+                        src="{{ route('books.cover', $book, false) }}"
                         alt="Sampul {{ $book->title }}"
                     >
                 @else
@@ -72,7 +72,7 @@
 
                 <div class="book-detail-price-stock">
                     <strong>Rp {{ number_format((float) $book->price, 0, ',', '.') }}</strong>
-                    @if (auth()->user()?->role === 'customer')
+                    @if (auth()->guest() || auth()->user()?->role === 'customer')
                         <div class="book-detail-actions">
                             <form method="POST" action="{{ route('cart.items.store', $book) }}">
                                 @csrf

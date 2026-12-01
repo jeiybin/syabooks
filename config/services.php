@@ -35,4 +35,8 @@ return [
         ],
     ],
 
+    'indonesia_regions' => [
+        'ca_bundle' => env('INDONESIA_REGIONS_CA_BUNDLE'),
+    ],
+
 ];

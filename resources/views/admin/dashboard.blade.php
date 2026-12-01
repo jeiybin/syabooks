@@ -35,11 +35,6 @@
                     Pesanan
                     <span class="admin-nav-soon">Nanti</span>
                 </span>
-                <span class="admin-nav-disabled" aria-disabled="true">
-                    <i data-lucide="users" aria-hidden="true"></i>
-                    Pengguna
-                    <span class="admin-nav-soon">Nanti</span>
-                </span>
             </nav>
 
             <div class="admin-sidebar-bottom">
@@ -54,7 +49,8 @@
                     <i data-lucide="house" aria-hidden="true"></i>
                     Lihat website
                 </a>
-                <form method="POST" action="{{ route('logout') }}">
+                <form method="POST" action="{{ route('logout') }}"
+                    onsubmit="return confirm('Apakah kamu yakin ingin keluar?')">
                     @csrf
                     <button class="admin-sidebar-link admin-logout" type="submit">
                         <i data-lucide="log-out" aria-hidden="true"></i>
@@ -71,11 +67,6 @@
                     <i data-lucide="arrow-right" aria-hidden="true"></i>
                     <strong>Dashboard</strong>
                 </div>
-                <a class="admin-profile-link" href="{{ route('profile') }}">
-                    <span class="admin-avatar admin-avatar-small" aria-hidden="true">{{ strtoupper(substr($user->username, 0, 2)) }}</span>
-                    <span>{{ $user->username }}</span>
-                    <i data-lucide="arrow-right" aria-hidden="true"></i>
-                </a>
             </header>
 
             <main class="admin-content">
@@ -93,39 +84,6 @@
                     </div>
                 </section>
 
-                <section class="admin-stats" aria-label="Ringkasan pengguna">
-                    <article class="admin-stat-card">
-                        <span class="admin-stat-icon admin-stat-icon-wine" aria-hidden="true">
-                            <i data-lucide="users"></i>
-                        </span>
-                        <div>
-                            <span class="admin-stat-label">Total akun</span>
-                            <strong class="admin-stat-value">{{ number_format((int) $userCounts->sum(), 0, ',', '.') }}</strong>
-                            <span class="admin-stat-note">Akun terdaftar</span>
-                        </div>
-                    </article>
-                    <article class="admin-stat-card">
-                        <span class="admin-stat-icon admin-stat-icon-rose" aria-hidden="true">
-                            <i data-lucide="shield-check"></i>
-                        </span>
-                        <div>
-                            <span class="admin-stat-label">Administrator</span>
-                            <strong class="admin-stat-value">{{ number_format((int) $userCounts->get('admin', 0), 0, ',', '.') }}</strong>
-                            <span class="admin-stat-note">Akun dengan akses admin</span>
-                        </div>
-                    </article>
-                    <article class="admin-stat-card">
-                        <span class="admin-stat-icon admin-stat-icon-sand" aria-hidden="true">
-                            <i data-lucide="user"></i>
-                        </span>
-                        <div>
-                            <span class="admin-stat-label">Pelanggan</span>
-                            <strong class="admin-stat-value">{{ number_format((int) $userCounts->get('customer', 0), 0, ',', '.') }}</strong>
-                            <span class="admin-stat-note">Akun pelanggan</span>
-                        </div>
-                    </article>
-                </section>
-
                 <section class="admin-management" aria-labelledby="management-title">
                     <div class="admin-section-heading">
                         <div>
@@ -133,7 +91,6 @@
                             <h2 id="management-title">Area pengelolaan</h2>
                             <p>Modul admin yang sedang disiapkan untuk Syabooks.</p>
                         </div>
-                        <span class="admin-module-count">2 modul direncanakan</span>
                     </div>
 
                     <div class="admin-module-grid">
@@ -162,7 +119,6 @@
 
                 <footer class="admin-footer">
                     <span>Syabooks Admin</span>
-                    <a href="{{ route('home') }}">Kembali ke toko <i data-lucide="arrow-right" aria-hidden="true"></i></a>
                 </footer>
             </main>
         </div>

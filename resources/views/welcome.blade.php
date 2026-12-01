@@ -18,8 +18,22 @@
                 <span class="brand-mark" aria-hidden="true">
                     <i data-lucide="book-open" aria-hidden="true"></i>
                 </span>
-                <span>syabooks.</span>
+                <span>syabooks</span>
             </a>
+
+            <form class="header-search" method="GET" action="{{ route('collection.index') }}" role="search">
+                <i data-lucide="search" aria-hidden="true"></i>
+                <input
+                    id="header-search-input"
+                    type="search"
+                    name="search"
+                    placeholder="Cari judul buku atau nama penulis..."
+                    value="{{ request('search') }}"
+                >
+                <button type="submit" aria-label="Cari">
+                    <i data-lucide="arrow-right" aria-hidden="true"></i>
+                </button>
+            </form>
 
             <div class="header-actions">
                 @if (auth()->user()?->role === 'admin')
@@ -27,10 +41,14 @@
                         <i data-lucide="layout-dashboard" aria-hidden="true"></i>
                     </a>
                 @else
-                    <a class="header-icon" href="#koleksi" aria-label="Keranjang, 2 buku">
-                        <i data-lucide="shopping-cart" aria-hidden="true"></i>
-                        <span class="cart-count" aria-hidden="true">2</span>
-                    </a>
+                    @auth
+                        <a class="header-icon" href="{{ route('cart.index') }}" aria-label="Keranjang, {{ $cartCount }} buku">
+                            <i data-lucide="shopping-cart" aria-hidden="true"></i>
+                            @if ($cartCount > 0)
+                                <span class="cart-count" aria-hidden="true">{{ $cartCount }}</span>
+                            @endif
+                        </a>
+                    @endauth
                     <a class="header-icon" href="{{ route('profile') }}" aria-label="Profil akun" title="Profil akun">
                         <i data-lucide="user" aria-hidden="true"></i>
                     </a>
@@ -49,8 +67,8 @@
                 <h1 id="hero-title">Buku baik, untuk hari-hari yang lebih bermakna.</h1>
                 <p class="hero-copy">Temukan pilihan buku terbaik yang dikurasi khusus untuk menemani perjalanan, pikiran, dan imajinasimu.</p>
                 <div class="hero-actions">
-                    <a class="button-primary" href="#koleksi">
-                        Jelajahi koleksi
+                    <a class="button-primary" href="{{ route('collection.index') }}">
+                        Katalog
                         <i data-lucide="arrow-right" aria-hidden="true"></i>
                     </a>
                     <a class="text-link" href="#cerita">Kenal lebih dekat</a>
@@ -144,7 +162,7 @@
                     <p class="eyebrow">Koleksi buku Syabooks</p>
                     <h2 id="collection-title">Koleksi terbaru</h2>
                 </div>
-                <a class="section-link" href="#koleksi">
+                <a class="section-link" href="{{ route('collection.index') }}">
                     Lihat semua
                     <i data-lucide="arrow-right" aria-hidden="true"></i>
                 </a>
@@ -155,17 +173,17 @@
                     <a class="book-card" href="{{ route('books.show', $book) }}" aria-label="Lihat detail buku {{ $book->title }}">
                         <div class="book-stage">
                             @if ($book->cover_image)
-                                <img class="book-cover book-cover-photo" src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($book->cover_image) }}" alt="Sampul {{ $book->title }}">
+                                <img class="book-cover book-cover-photo" src="{{ route('books.cover', $book, false) }}" alt="Sampul {{ $book->title }}">
                             @else
                                 <div class="book-cover book-cover-dynamic" role="img" aria-label="Sampul belum tersedia untuk {{ $book->title }}">
-                                    <small>{{ $book->category?->category_name ?? 'KOLEKSI' }}</small>
+                                    <small>{{ $book->category?->category_name ?? 'Katalog' }}</small>
                                     <strong>{{ $book->title }}</strong>
                                     <span>{{ $book->author }}</span>
                                 </div>
                             @endif
                         </div>
                         <div class="book-details">
-                            <p class="book-category">{{ $book->category?->category_name ?? 'Koleksi' }}</p>
+                            <p class="book-category">{{ $book->category?->category_name ?? 'Katalog' }}</p>
                             <h3>{{ $book->title }}</h3>
                             <p class="book-author">{{ $book->author }}</p>
                             <div class="book-price-stock">
@@ -180,7 +198,7 @@
                     <div class="book-empty-state">
                         <i data-lucide="book-open" aria-hidden="true"></i>
                         <strong>Belum ada buku di katalog</strong>
-                        <span>Buku yang ditambahkan ke katalog akan tampil di sini.</span>
+                        <p>Kami sedang menyiapkan koleksi buku terbaik untukmu. Silakan kembali lagi nanti.</p>
                     </div>
                 @endforelse
             </div>
@@ -189,18 +207,14 @@
         <section class="story-section" id="cerita" aria-labelledby="story-title">
             <div class="story-layout shell section">
                 <div class="story-photo">
-                    <img src="https://images.unsplash.com/photo-1481627834876-b7833e8f5570?auto=format&amp;fit=crop&amp;w=1200&amp;q=85" alt="Suasana nyaman di antara rak-rak buku Syabooks">
+                    <img src="https://i.pinimg.com/736x/df/99/64/df9964d6649af3d2408f929f2385cdf1.jpg"Suasana nyaman di antara rak-rak buku Syabooks">
                 </div>
                 <div class="story-copy">
                     <p class="eyebrow">Cerita kami</p>
                     <h2 id="story-title">Lebih dari sekadar toko buku.</h2>
                     <p>Syabooks lahir dari keyakinan sederhana: buku yang tepat bisa datang di waktu yang tepat dan mengubah cara kita melihat dunia.</p>
                     <p>Kami mengkurasi setiap judul dengan penuh perhatian—dari cerita yang menghangatkan hati sampai gagasan yang membuka pikiran.</p>
-                    <div class="stats" aria-label="Pencapaian Syabooks">
-                        <div class="stat"><strong>8+</strong><span>Tahun berbagi cerita</span></div>
-                        <div class="stat"><strong>12K</strong><span>Pembaca bahagia</span></div>
-                        <div class="stat"><strong>2.5K</strong><span>Judul terkurasi</span></div>
-                    </div>
+                    <p>Dengan setiap buku yang kami kirim, kami berharap bisa menghadirkan pengalaman membaca yang lebih bermakna bagi setiap pembaca.</p>  
                 </div>
             </div>
         </section>
@@ -213,19 +227,28 @@
                     <span class="brand-mark" aria-hidden="true">
                         <i data-lucide="book-open" aria-hidden="true"></i>
                     </span>
-                    <span>syabooks.</span>
+                    <span>syabooks</span>
                 </a>
                 <p class="footer-intro">Buku baik untuk hari-hari yang lebih bermakna.</p>
                 <div class="social-links" aria-label="Media sosial">
-                    <a href="#cerita" aria-label="Instagram">ig</a>
-                    <a href="#cerita" aria-label="TikTok">tt</a>
-                    <a href="#cerita" aria-label="LinkedIn">in</a>
+                    <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="3" y="3" width="18" height="18" rx="5"></rect>
+                            <circle cx="12" cy="12" r="4"></circle>
+                            <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"></circle>
+                        </svg>
+                    </a>
+                    <a href="https://wa.me/" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
+                        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M12.04 2a9.84 9.84 0 0 0-8.43 14.93L2 22l5.2-1.56A9.95 9.95 0 1 0 12.04 2Zm0 17.78a7.86 7.86 0 0 1-4.01-1.1l-.29-.17-3.08.93.96-3-.19-.31A7.84 7.84 0 1 1 12.04 19.78Zm4.3-5.87c-.24-.12-1.39-.69-1.61-.77-.21-.08-.37-.12-.53.12-.15.24-.61.77-.75.92-.14.16-.28.18-.52.06-.24-.12-1-.37-1.91-1.18-.71-.63-1.18-1.41-1.32-1.65-.14-.24-.01-.37.1-.49.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.53-1.28-.73-1.75-.19-.46-.38-.4-.53-.41h-.45c-.16 0-.42.06-.64.3-.22.24-.84.82-.84 2s.86 2.32.98 2.48c.12.16 1.69 2.58 4.1 3.62.57.25 1.02.39 1.37.5.57.18 1.1.16 1.51.1.46-.07 1.39-.57 1.59-1.12.2-.55.2-1.02.14-1.12-.06-.1-.22-.16-.46-.28Z"/>
+                        </svg>
+                    </a>
                 </div>
             </div>
             <div class="footer-column">
                 <h3>Jelajahi</h3>
                 <nav class="footer-links" aria-label="Jelajahi">
-                    <a href="#koleksi">Katalog buku</a>
+                    <a href="{{ route('collection.index') }}">Katalog buku</a>
                     <a href="#koleksi">Buku terbaru</a>
                     <a href="#koleksi">Buku terlaris</a>
                     <a href="#koleksi">Pre-order</a>
@@ -234,10 +257,10 @@
             <div class="footer-column">
                 <h3>Bantuan</h3>
                 <nav class="footer-links" aria-label="Bantuan">
-                    <a href="#layanan">Cara belanja</a>
-                    <a href="#layanan">Pengiriman</a>
-                    <a href="#layanan">Pembayaran</a>
-                    <a href="#layanan">Lacak pesanan</a>
+                    <a href="">Cara belanja</a>
+                    <a href="">Pengiriman</a>
+                    <a href="">Pembayaran</a>
+                    <a href="">Lacak pesanan</a>
                 </nav>
             </div>
             <div class="footer-column">
@@ -250,8 +273,7 @@
             </div>
         </div>
         <div class="footer-bottom shell">
-            <span>© {{ date('Y') }} Syabooks Dibuat dengan sepenuh hati.</span>
-            <span>Temukan cerita, temukan dirimu.</span>
+            <span>© {{ date('Y') }} Syabooks</span>            
         </div>
     </footer>
 </body>

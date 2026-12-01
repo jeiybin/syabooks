@@ -16,7 +16,7 @@
             <span class="brand-mark" aria-hidden="true">
                 <i data-lucide="book-open" aria-hidden="true"></i>
             </span>
-            <span>syabooks.</span>
+            <span>syabooks</span>
         </a>
         <a class="back-link" href="{{ route('home') }}">
             <i data-lucide="arrow-right" aria-hidden="true"></i>

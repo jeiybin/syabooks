@@ -11,8 +11,8 @@ use Tests\TestCase;
 
 class HomePageTest extends TestCase
 {
-    use RefreshDatabase;
     use CreatesCatalogSchema;
+    use RefreshDatabase;
 
     protected function setUp(): void
     {
@@ -45,6 +45,22 @@ class HomePageTest extends TestCase
             ->assertDontSee('Before the Coffee Gets Cold');
     }
 
+    public function test_home_page_hides_the_cart_link_for_guests(): void
+    {
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertDontSee('aria-label="Keranjang, 2 buku"', false);
+    }
+
+    public function test_home_page_displays_the_cart_link_for_authenticated_users(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->get(route('home'))
+            ->assertOk()
+            ->assertSee('aria-label="Keranjang, 2 buku"', false);
+    }
+
     public function test_book_detail_displays_book_attributes_for_guests(): void
     {
         $category = Category::query()->create(['category_name' => 'Self Improvement']);
@@ -57,7 +73,7 @@ class HomePageTest extends TestCase
             'price' => 82000,
             'stock' => 4,
             'description' => 'Deskripsi lengkap untuk buku ini.',
-            'cover_image' => 'book-covers/detail-cover.jpg',
+            'cover_image' => base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADUlEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC'),
         ]);
 
         $response = $this->get(route('books.show', $book));
@@ -68,10 +84,12 @@ class HomePageTest extends TestCase
             ->assertSee($book->publisher)
             ->assertSee($book->isbn)
             ->assertSee($book->description)
-            ->assertSee('book-covers/detail-cover.jpg')
+            ->assertSee(route('books.cover', $book, false))
             ->assertSee($category->category_name)
             ->assertSee('Rp 82.000')
-            ->assertSee('Tersedia · 4 buku');
+            ->assertSee('Tersedia · 4 buku')
+            ->assertSee('Tambahkan '.$book->title.' ke keranjang')
+            ->assertSee('Tambahkan '.$book->title.' ke wishlist');
     }
 
     public function test_book_detail_shows_fallbacks_when_optional_fields_are_empty_and_stock_is_zero(): void

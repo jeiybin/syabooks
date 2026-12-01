@@ -6,10 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\Book;
 use App\Models\Category;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use RuntimeException;
@@ -40,7 +39,7 @@ class BookController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        return view('admin.books.index', [
+        return view('admin.books.katalog', [
             'books' => $books,
             'categories' => Category::query()->orderBy('category_name')->get(),
             'totalBooks' => Book::query()->count(),
@@ -52,7 +51,7 @@ class BookController extends Controller
     public function create(): View
     {
         return view('admin.books.form', [
-            'book' => new Book(),
+            'book' => new Book,
             'categories' => Category::query()->orderBy('category_name')->get(),
             'isEditing' => false,
         ]);
@@ -79,14 +78,7 @@ class BookController extends Controller
     public function update(Request $request, Book $book): RedirectResponse
     {
         $validated = $this->validatedBookData($request, $book);
-        $newCoverImage = $validated['cover_image'] ?? null;
-        $oldCoverImage = $book->cover_image;
-
         $book->update($validated);
-
-        if ($newCoverImage !== null && $oldCoverImage !== $newCoverImage) {
-            Storage::disk('public')->delete($oldCoverImage);
-        }
 
         return redirect()
             ->route('admin.books.index')
@@ -104,12 +96,7 @@ class BookController extends Controller
             return back()->with('error', 'Buku tidak dapat dihapus karena sudah digunakan pada keranjang, pesanan, ulasan, atau wishlist.');
         }
 
-        $coverImage = $book->cover_image;
         $book->delete();
-
-        if ($coverImage !== null) {
-            Storage::disk('public')->delete($coverImage);
-        }
 
         return redirect()
             ->route('admin.books.index')
@@ -143,13 +130,13 @@ class BookController extends Controller
         unset($validated['cover_image']);
 
         if ($coverImage !== null) {
-            $coverPath = $coverImage->storePublicly('book-covers', 'public');
+            $coverContents = file_get_contents($coverImage->getPathname());
 
-            if (! is_string($coverPath)) {
+            if ($coverContents === false) {
                 throw new RuntimeException('Sampul buku gagal disimpan.');
             }
 
-            $validated['cover_image'] = $coverPath;
+            $validated['cover_image'] = $coverContents;
         }
 
         return $validated;

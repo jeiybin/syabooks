@@ -3,12 +3,29 @@
 namespace App\Http\Controllers;
 
 use App\Models\Book;
-use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
 
 class WishlistController extends Controller
 {
+    public function index(Request $request): View
+    {
+        $user = $request->user();
+        $wishlistBooks = Book::query()
+            ->join('wishlists', 'wishlists.id_books', '=', 'books.id_books')
+            ->where('wishlists.id_users', $user->getKey())
+            ->with('category')
+            ->orderByDesc('wishlists.created_at')
+            ->get(['books.*']);
+
+        return view('wishlist.index', [
+            'user' => $user,
+            'wishlistBooks' => $wishlistBooks,
+        ]);
+    }
+
     public function store(Request $request, Book $book): RedirectResponse
     {
         DB::table('wishlists')->upsert(
